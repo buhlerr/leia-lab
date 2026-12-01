@@ -138,46 +138,10 @@ op run --env-file=.env.op -- uv run python -m src.cli gold-run --label real-v1 -
 
 ## Sincronização das tarefas com o Linear
 
-Beads e Linear (time `VIT`, workspace `rauvbr`) sincronizam nos dois sentidos: o que muda no Linear
-(fechar, reabrir, prioridade, título) chega ao Beads, e o Linear mostra as tarefas abertas. Em conflito,
-vence a edição mais recente. A configuração (`linear.team_id`, `linear.state_map.*`,
-`linear.outbound_state_map.*`) fica no banco do Beads e viaja com `bd dolt push` / `bd dolt pull`.
-
-```bash
-op run --env-file=.env.op -- scripts/linear-sync.sh --dry-run   # ver antes
-op run --env-file=.env.op -- scripts/linear-sync.sh             # sincronizar
-```
-
-O script (`scripts/linear_sync.py`) só age quando algo mudou:
-
-1. Pergunta ao Linear se alguma issue do time mudou desde a última rodada; só então puxa.
-   Em seguida tira do fim da descrição de cada bead as seções que o `bd` anexa ao enviar
-   (`## Acceptance Criteria`, `## Design`, `## Notes`): a puxada as devolve à descrição, e sem essa
-   limpeza cada ida e volta somava uma cópia. Só sai a seção cujo texto é igual ao campo do bead,
-   ignorando a formatação que o Linear muda; uma seção editada no Linear fica. Critério de aceite,
-   design e notas se editam no Beads.
-2. Envia só os beads novos ou alterados (hash de título, descrição, status, prioridade, rótulos e pai):
-   os abertos e os fechados que já estão no Linear (para irem a Done lá).
-3. Põe no projeto **`leia-lab`** do Linear toda issue deste repo que esteja sem projeto, e tira o
-   responsável das issues que acabou de criar: o Linear as atribui ao dono da chave de API, e a puxada
-   levaria isso ao Beads, onde um responsável trava `bd ready --unassigned` e o `bd close` dos agentes.
-   Atribuir-se a mão no Linear continua valendo e chega ao Beads.
-
-O estado (hashes e horário da última rodada) fica em `.local/linear-sync-state.json`, fora do git e por
-máquina; sem ele, a rodada é completa (cerca de 40 s). Sem mudanças, a rodada leva uns 2 s. Para forçar
-uma rodada completa, apague esse arquivo.
-
-**Não rode `bd linear sync` puro:** ele enviaria as 62 tarefas fechadas antes do espelho, que ficam só no
-Beads. Não use `linear.project_id`: no `bd` ele restringe a sincronização a um projeto e bloqueia a
-criação de issues novas. Um projeto do Linear por repositório (`PROJECT` no `linear_sync.py`); os épicos
-do Beads continuam como issues-pai dentro do projeto.
-
-- Estados: `open` → Todo, `in_progress` → In Progress, `closed` → Done. Na volta, Backlog e Todo viram
-  `open`, In Progress e In Review viram `in_progress`, Done, Canceled e Duplicate viram `closed`.
-- Rótulos de triagem existem no Linear (`needs-triage`, `needs-info`, `ready-for-agent`,
-  `ready-for-human`, `wontfix`). Tipos (`task`, `feature`) não viram rótulo; épicos viram issue-pai.
-- Comentários, anexos e dependências não sincronizam.
-- Issue criada direto no Linear entra no Beads na próxima sincronização.
+Regras, comandos e o que o script faz: [`linear-sync.md`](linear-sync.md), gerado pelo setup
+`beads-linear-setup` do t3-factory (o script e o modelo vivem lá; mude lá e rode o setup de novo).
+Neste repo: workspace `rauvbr`, time `VIT`, projeto `leia-lab`. As 62 tarefas fechadas antes do espelho
+ficam só no Beads.
 
 ## Postgres de produção
 

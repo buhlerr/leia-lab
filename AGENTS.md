@@ -45,7 +45,6 @@ This repository opts in to the **Team-maintainer** profile of the Beads block be
 - Never merge into `master`, push to `master`, or force-push a branch someone else pushed to. The owner reviews and merges every PR.
 - Ask first for anything irreversible or paid: deploys to CT 116, writes to production Postgres, real OpenRouter/TypeSafe keys, `--trace`.
 - A "do not commit" or "do not push" in the current request still wins.
-- At session start (after `bd dolt pull`) and at session close (before `bd dolt push`), sync Beads with Linear (team `VIT`): `op run --env-file=.env.op -- scripts/linear-sync.sh`. It pulls everything from Linear, pushes open beads, and pushes closed beads already in Linear. Never run a bare `bd linear sync`: it would push the closed history.
 
 <!-- BEGIN BEADS INTEGRATION v:1 profile:minimal hash:46cd31e7 -->
 ## Beads Issue Tracker
@@ -120,3 +119,13 @@ Single-context: one `GLOSSARY.md` at the root, ADRs in `docs/adr/` once the firs
 ### External peers
 
 `auto`: picks the Claude or Codex adapter from the host family (CLI default model, effort `high`). See `docs/agents/cross-model.json`.
+
+<!-- BEGIN BEADS-LINEAR -->
+## Tarefas: Beads + Linear
+
+As tarefas vivem no Beads (`bd`); o Linear (time `VIT`, projeto `leia-lab`) é o espelho do dono. Regras completas: `docs/linear-sync.md`.
+
+- At session start (after `bd dolt pull`) and at session close (before `bd dolt push`), sync Beads with Linear: `op run --env-file=.env.op -- scripts/linear-sync.sh`. Never run a bare `bd linear sync`: it would pull other repos' issues and push the closed history.
+- Edit acceptance criteria, design and notes in Beads, never in Linear.
+- Never set `linear.project_id` in bd config: it blocks creating issues. `scripts/linear_sync.py` puts issues in the project.
+<!-- END BEADS-LINEAR -->
