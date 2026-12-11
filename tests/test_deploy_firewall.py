@@ -16,7 +16,9 @@ import pytest
 
 SCRIPT = Path(__file__).resolve().parents[1] / "deploy" / "firewall" / "leia-admin-firewall.sh"
 PORTS = ("8000", "8080")
-LAN = {"src": "192.168.0.50", "iface": "eth0"}
+LAN = {"src": "10.0.0.50", "iface": "eth0"}
+# Conectores de mentira (redes de documentacao, RFC 5737); os reais ficam fora do git.
+ALLOWED = ("192.0.2.10", "198.51.100.20")
 DOCKER_DEFAULT = [["-j", "RETURN"]]
 BUILTIN_TARGETS = {"ACCEPT", "DROP", "RETURN"}
 
@@ -165,14 +167,19 @@ def firewall(tmp_path):
         shim = bindir / prog
         shim.write_text(f"#!/bin/sh\nexec {shlex.quote(python)} {shlex.quote(script)} {prog} \"$@\"\n", newline="\n")
         shim.chmod(0o755)
-    env = {**os.environ, "PATH": f"{bindir}{os.pathsep}{os.environ['PATH']}", "FAKE_IPTABLES_STATE": str(state)}
+    env = {
+        **os.environ,
+        "PATH": f"{bindir}{os.pathsep}{os.environ['PATH']}",
+        "FAKE_IPTABLES_STATE": str(state),
+        "LEIA_FIREWALL_ALLOW": " ".join(ALLOWED),
+    }
 
-    def run(seed=None):
+    def run(seed=None, **extra_env):
         if seed is not None:
             current = json.loads(state.read_text())
             current["chains"].update(seed)
             state.write_text(json.dumps(current))
-        subprocess.run(["sh", str(SCRIPT)], env=env, check=True, capture_output=True, text=True)
+        subprocess.run(["sh", str(SCRIPT)], env={**env, **extra_env}, check=True, capture_output=True, text=True)
         return json.loads(state.read_text())
 
     return run
@@ -196,7 +203,7 @@ def test_estado_final_libera_so_newt_e_docker_e_e_idempotente(firewall):
 
     for port in PORTS:
         assert lan_dropped(chains, port)
-        for src, iface in (("192.168.0.9", "eth0"), ("192.168.0.128", "eth0"), ("172.18.0.5", "br-1a2b")):
+        for src, iface in ((ALLOWED[0], "eth0"), (ALLOWED[1], "eth0"), ("172.18.0.5", "br-1a2b")):
             assert verdict(chains, "DOCKER-USER", {"src": src, "iface": iface, "dport": port}) is None
     assert verdict(chains, "DOCKER-USER", {**LAN, "dport": "5432"}) is None
     assert chains["DOCKER-USER"][-1] == DOCKER_DEFAULT[0], "a regra RETURN do Docker sumiu"
@@ -205,7 +212,7 @@ def test_estado_final_libera_so_newt_e_docker_e_e_idempotente(firewall):
 
 def test_reaplicar_revoga_liberacao_antiga_e_nao_duplica_regras(firewall):
     firewall()
-    stale = "192.168.0.99"
+    stale = "10.0.0.99"
     chains = firewall(seed={"LEIA-ADMIN": [["-s", stale, "-j", "RETURN"], *firewall()["chains"]["LEIA-ADMIN"]]})["chains"]
 
     for port in PORTS:
@@ -219,6 +226,12 @@ def test_salto_so_vale_para_tcp_na_direcao_original(firewall):
     for port in PORTS:
         assert verdict(chains, "DOCKER-USER", {**LAN, "dport": port, "proto": "udp"}) is None
         assert verdict(chains, "DOCKER-USER", {**LAN, "dport": port, "ctdir": "REPLY"}) is None
+
+
+@pytest.mark.parametrize("allow", ["", "   ", "10.0.0.1; iptables -F"])
+def test_sem_lista_valida_nao_toca_no_iptables(firewall, allow):
+    with pytest.raises(subprocess.CalledProcessError):
+        firewall(LEIA_FIREWALL_ALLOW=allow)
 
 
 if __name__ == "__main__":

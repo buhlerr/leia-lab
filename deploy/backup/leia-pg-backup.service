@@ -1,5 +1,5 @@
 [Unit]
-Description=Backup do Postgres da Leia (CT 116)
+Description=Backup do Postgres da Leia (produção)
 After=pve-guests.service
 
 [Service]

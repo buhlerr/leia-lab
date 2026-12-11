@@ -1,4 +1,4 @@
-"""Sincroniza o Beads com o Linear so quando algo mudou. Copia de ~/.t3-factory/skills/beads-linear.
+"""Sincroniza o Beads com o Linear so quando algo mudou. Copia do setup beads-linear-setup do t3-factory.
 
 Uso, da raiz do repo:  op run --env-file=.env.op -- scripts/linear-sync.sh [--dry-run]
 
@@ -68,7 +68,7 @@ def bd_config(key: str, *fallbacks: str) -> str:
         value = subprocess.run([BD, "config", "get", k], check=True, capture_output=True, text=True).stdout.strip()
         if value and not value.endswith("(not set)"):
             return value
-    raise SystemExit(f"bd config {key} nao esta definido; rode ~/.t3-factory/skills/beads-linear-setup/setup.py")
+    raise SystemExit(f"bd config {key} nao esta definido; rode o setup beads-linear-setup do t3-factory")
 
 
 def beads() -> list[dict]:

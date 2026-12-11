@@ -1,11 +1,13 @@
 [Unit]
-Description=Portas 8000 (admin) e 8080 (API) da Leia so para os conectores Newt
+Description=Portas 8000 (admin) e 8080 (API) da Leia so para os conectores do acesso publico
 After=docker.service
 Requires=docker.service
 
 [Service]
 Type=oneshot
 RemainAfterExit=yes
+# LEIA_FIREWALL_ALLOW="<ip-conector-1> <ip-conector-2>" (valores em docs/OPERACAO.local.md)
+EnvironmentFile=/etc/default/leia-admin-firewall
 ExecStart=/usr/local/sbin/leia-admin-firewall.sh
 
 [Install]

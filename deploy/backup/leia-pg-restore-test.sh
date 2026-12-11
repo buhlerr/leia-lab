@@ -1,5 +1,5 @@
 #!/bin/sh
-# Prova de restore: restaura um dump num banco DESCARTAVEL no mesmo Postgres do CT 116,
+# Prova de restore: restaura um dump num banco DESCARTAVEL no mesmo Postgres de produção,
 # compara a contagem de linhas de cada tabela com o manifesto do backup, confere que os
 # gatilhos append-only voltaram funcionando e apaga o banco descartavel. Nao toca no leia_lab.
 # Uso (no host Proxmox): leia-pg-restore-test.sh [/var/backups/leia/leia_lab-AAAAMMDD-HHMMSS.dump]

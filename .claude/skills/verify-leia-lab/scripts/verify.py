@@ -32,7 +32,7 @@ from urllib.parse import quote, urlsplit
 REPO = Path(__file__).resolve().parents[4]
 PY = Path(sys.executable)
 PREFIX = "leia_lab_verify_"
-HOMELAB = ("192.168.0.120", 5432, "leia", "LEIA_HOMELAB_PG_PASSWORD")
+HOMELAB = ("LEIA_HOMELAB_PG_HOST", "LEIA_HOMELAB_PG_PORT", "leia", "LEIA_HOMELAB_PG_PASSWORD")
 LOCAL = "postgresql://leia:leia_lab_2026@localhost:5433"
 ADMIN_USER, ADMIN_PASS = "verify", "verify-pass-2026"
 SECRET = "verify-only-secret-key-not-for-production-0123456789abcdefghij"
@@ -42,8 +42,10 @@ def server_dsn() -> str:
     """Servidor sem database: VERIFY_PG_SERVER > homelab (se ha senha) > docker local 5433."""
     if os.environ.get("VERIFY_PG_SERVER"):
         return os.environ["VERIFY_PG_SERVER"].rstrip("/")
-    host, port, user, pw_var = HOMELAB
-    if os.environ.get(pw_var):
+    host_var, port_var, user, pw_var = HOMELAB
+    host = os.environ.get(host_var)
+    if host and os.environ.get(pw_var):
+        port = os.environ.get(port_var, "5432")
         return f"postgresql://{user}:{quote(os.environ[pw_var], safe='')}@{host}:{port}"
     return LOCAL
 

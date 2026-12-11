@@ -1,6 +1,6 @@
 # Agent Instructions
 
-leia-lab analyses Brazilian residential lease contracts ("minutas"). A file is read and masked locally, a LangGraph pipeline checks each clause against a versioned risk matrix in Postgres, and every run leaves an immutable `analyses` row plus an append-only `analysis_trail`. Users touch it through the CLI; the risk matrix is edited in a Django Admin. Domain terms: `GLOSSARY.md`. Decisions: `docs/adr/`. Production ops (homelab CT 116, backups, Cloudflare Tunnel): `docs/OPERACAO.md`.
+leia-lab analyses Brazilian residential lease contracts ("minutas"). A file is read and masked locally, a LangGraph pipeline checks each clause against a versioned risk matrix in Postgres, and every run leaves an immutable `analyses` row plus an append-only `analysis_trail`. Users touch it through the CLI; the risk matrix is edited in a Django Admin. Domain terms: `GLOSSARY.md`. Decisions: `docs/adr/`. Production ops (homelab, backups, public access): `docs/OPERACAO.md`.
 
 ## Layout
 
@@ -15,11 +15,11 @@ leia-lab analyses Brazilian residential lease contracts ("minutas"). A file is r
 
 ## Where things run
 
-Production lives in the homelab, container CT 116. Look there, not in a local checkout. The service inventory — admin, API, MLflow, LangSmith, production Postgres, backups, secrets, and how to reach each — lives in one place: `docs/OPERACAO.md`. When something moves, update it there; every other doc points to it, none keeps a second copy.
+Production lives in the homelab, in a dedicated container. Look there, not in a local checkout. The service inventory — admin, API, MLflow, LangSmith, production Postgres, backups, secrets, and how to reach each — lives in one place: `docs/OPERACAO.md`. When something moves, update it there; every other doc points to it, none keeps a second copy.
 
-**Windows** (`C:\Users\Vitor\dev\leia-lab`) is on the home LAN and holds the test minutas. Run commands in Git Bash.
+**Windows**: the owner's machine on the home LAN, which holds the test minutas (the checkout path is in the local ops file). Run commands in Git Bash.
 
-**VPS** (`/data/projects/leia-lab`, host `acfs`) reaches the homelab only through Tailscale: `ssh pve` is the `~/.ssh/config` alias (key `~/.ssh/leia_pve`), then `pct exec 116`. Never go at the homelab by its LAN IPs: the routes and why they fail live in one place, `docs/OPERACAO.md`; use the `ssh pve` path. The 1Password CLI `op` is installed in `~/.local/bin` with a read-only service account; run `export OP_SERVICE_ACCOUNT_TOKEN="$(cat ~/.config/op/leia-lab.token)"` before `op run`. The test minutas are here too (`leia-minutas-teste-mascaradas/`, git-ignored, `LEIA_MINUTAS_DIR`). The VPS Postgres on `localhost:5433` holds only test and `leia_lab_verify_*` databases, never production data.
+**VPS**: the owner's VPS has a working copy of this repo and reaches the homelab only through Tailscale, with a host alias and key declared in the SSH config. The alias, the key name and the working-copy path are in `docs/OPERACAO.local.md`; never go at the homelab by its LAN IPs, use that alias. The 1Password CLI `op` there runs under a read-only service account whose token sits outside the repo (path in the same local file): `export OP_SERVICE_ACCOUNT_TOKEN="$(cat <token-file>)"` before `op run`. The test minutas are in that working copy too (`leia-minutas-teste-mascaradas/`, git-ignored, `LEIA_MINUTAS_DIR`). The VPS Postgres on `localhost:5433` holds only test and `leia_lab_verify_*` databases, never production data.
 
 ## Build and test
 
@@ -43,7 +43,7 @@ This repository opts in to the **Team-maintainer** profile of the Beads block be
 
 - Work on a feature branch off `master` (`feat/…`, `fix/…`, `docs/…`). Commit small verified units on it, push it, and open a PR to `master` without asking.
 - Never merge into `master`, push to `master`, or force-push a branch someone else pushed to. The owner reviews and merges every PR.
-- Ask first for anything irreversible or paid: deploys to CT 116, writes to production Postgres, real OpenRouter/TypeSafe keys, `--trace`.
+- Ask first for anything irreversible or paid: deploys to production, writes to production Postgres, real OpenRouter/TypeSafe keys, `--trace`.
 - A "do not commit" or "do not push" in the current request still wins.
 
 <!-- BEGIN BEADS INTEGRATION v:1 profile:minimal hash:46cd31e7 -->

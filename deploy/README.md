@@ -1,4 +1,4 @@
-# Deploy do admin (Django) e da API no CT 116
+# Deploy do admin (Django) e da API na produção
 
 O admin edita as regras (tipos, temas, matriz, prompts) e a base normativa, e mostra histórico,
 análises e trilha **só para leitura**. Em produção fica atrás do Cloudflare Tunnel e do Cloudflare Access, em https://admin.rauvbr.com,

@@ -7,7 +7,7 @@ description: Drive the real leia-lab app and capture proof. Primary surface is t
 
 leia-lab analyses Brazilian lease contracts ("minutas"): a masked text goes through a LangGraph pipeline that reads the risk matrix from Postgres and writes an auditable `analyses` row plus an `analysis_trail`. Users touch it through the CLI and, for editing rules, the Django Admin. There is no other UI.
 
-Everything goes through one helper, run from the repo root (`C:\Users\Vitor\dev\leia-lab`) in **Git Bash**:
+Everything goes through one helper, run from the repo root in **Git Bash**:
 
 ```bash
 V=".venv/Scripts/python.exe .claude/skills/verify-leia-lab/scripts/verify.py"
@@ -20,7 +20,7 @@ Pick a run id (`[a-z0-9_]`, e.g. `r1`). Each run owns the database `leia_lab_ver
 The database server is picked automatically:
 
 1. `VERIFY_PG_SERVER` if set (e.g. `postgresql://leia:leia_lab_2026@localhost:5433` for the docker-compose Postgres).
-2. Otherwise the homelab Postgres (CT 116, user `leia`; the address is inventory, kept in `docs/OPERACAO.md` — the helper has it) when the Windows user variable `LEIA_HOMELAB_PG_PASSWORD` is set. This is the usual case: local Docker is normally stopped. The same server hosts the production `leia_lab` and Directus, so the helper only ever creates and drops `leia_lab_verify_*`.
+2. Otherwise the homelab Postgres (user `leia`) when `LEIA_HOMELAB_PG_PASSWORD` and `LEIA_HOMELAB_PG_HOST` are set (host and port are in `docs/OPERACAO.local.md`). This is the usual case: local Docker is normally stopped. The same server hosts the production `leia_lab` and Directus, so the helper only ever creates and drops `leia_lab_verify_*`.
 3. Otherwise `localhost:5433` (start it with `docker compose up -d postgres`).
 
 ```bash

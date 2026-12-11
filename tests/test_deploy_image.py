@@ -1,6 +1,6 @@
 """Guarda do tamanho da imagem do admin (bead leia-lab-8tr.14).
 
-A imagem chegou a 3,3 GB e encheu o disco do CT 116 (o mesmo do Postgres): o ``chown -R`` depois do
+A imagem chegou a 3,3 GB e encheu o disco do container de produção (o mesmo do Postgres): o ``chown -R`` depois do
 ``uv sync`` duplicava a .venv numa camada nova e o cache do uv ficava gravado na imagem.
 """
 
