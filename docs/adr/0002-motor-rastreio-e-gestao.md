@@ -31,7 +31,7 @@ O G2 foi decidido em 2026-11-16, com os números da B3/B4 à vista.
 | **Gestão** | **Django Admin** (`src/management/`) sobre as tabelas de domínio | App Django no próprio repositório, com login **próprio** no Postgres (membro de `leia_app`), para o histórico distinguir quem escreveu |
 | **Trilha auditável** | **Postgres próprio** — histórico *append-only* + snapshot por análise | Requisito duro do Q8. A ferramenta de rastreio é a vista de depuração, **não** a fonte da auditoria |
 
-**Ficam de fora:** Langfuse (Cloud e self-host), Directus, pydantic-ai como produto, Logfire, Langflow. O **MLflow** não estava na avaliação original; entra nesta ADR como alternativa de saída (Combinação 4), não como escolha. O **Phoenix self-hosted** não é rastreio de produção; continua como instrumento local de medição e depuração no CT 116, sem compromisso de disponibilidade.
+**Ficam de fora:** Langfuse (Cloud e self-host), Directus, pydantic-ai como produto, Logfire, Langflow. O **MLflow** não estava na avaliação original; entra nesta ADR como alternativa de saída (Combinação 4), não como escolha. O **Phoenix self-hosted** não é rastreio de produção; continua como instrumento local de medição e depuração no container de produção, sem compromisso de disponibilidade.
 
 **O que a escolha não muda:**
 
@@ -113,7 +113,7 @@ Descartado na pesquisa: RBAC ausente no OSS, histórico de falhas críticas e vo
 
 ### Neutras / a decidir depois
 
-- **Onde o admin roda** (container no CT 116 como no protótipo, ou outro host) e **como autentica** (o protótipo usou `django_login` + superusuário `leia_admin` com senha só no homelab). Produção exige TLS e um caminho de autenticação definido.
+- **Onde o admin roda** (container de produção como no protótipo, ou outro host) e **como autentica** (o protótipo usou `django_login` + superusuário `leia_admin` com senha só no homelab). Produção exige TLS e um caminho de autenticação definido.
 - **Perfil de operador**: hoje não há usuários finais usando o sistema; o admin é ferramenta interna.
 - **O Studio e o Agent Server** da LangSmith não foram avaliados e **não** fazem parte da decisão.
 
@@ -123,7 +123,7 @@ Descartado na pesquisa: RBAC ausente no OSS, histórico de falhas críticas e vo
 |---|---|---|---|
 | 1 | **Cobrança de sub-run na LangSmith** — a medição assumiu "trace = árvore inteira (1 raiz)" | Se sub-runs forem cobrados, a margem cai ~9× e a conta vira a do Langfuse (~460/mês) | **Fechado em 2026-11-16 (bead `leia-lab-etv`).** Painel Usage and Billing em `Workspace 1` confirmou 10 Traces no mês (3 em 13/11 e 7 em 16/11), sem cobrança por sub-run |
 | 2 | **Retenção de 14 dias** no grátis | Traços antigos somem; **não** afeta a auditoria (que é o Postgres) | Nenhuma ação enquanto a auditoria for o Postgres; reavaliar se alguém exigir retenção de traço |
-| 3 | **LGPD / residência** | Nenhuma nuvem candidata tem região no Brasil | **Outorga condicional (2026-11-16, Opção 1).** Aceito para a fase atual com LangSmith US sob as 4 travas ativas (mascaramento prévio via `mask_personal_data`, ausência de `raw_text` no estado, `--trace` apenas sob demanda sem links públicos e auditoria só no Postgres do CT 116). Gatilho para reabrir `leia-lab-4fv` (Combinação 4, MLflow self-host): entrada de minutas de cliente externo cujo contrato ou controlador proíba suboperador de telemetria fora do Brasil |
+| 3 | **LGPD / residência** | Nenhuma nuvem candidata tem região no Brasil | **Outorga condicional (2026-11-16, Opção 1).** Aceito para a fase atual com LangSmith US sob as 4 travas ativas (mascaramento prévio via `mask_personal_data`, ausência de `raw_text` no estado, `--trace` apenas sob demanda sem links públicos e auditoria só no Postgres de produção). Gatilho para reabrir `leia-lab-4fv` (Combinação 4, MLflow self-host): entrada de minutas de cliente externo cujo contrato ou controlador proíba suboperador de telemetria fora do Brasil |
 | 4 | **Qualidade de detecção não medida** | Jev/LLM offline são stubs; o que foi provado é o **mecanismo**, não a qualidade | Rodar o gabarito com `TYPESAFE_API_KEY` e minutas reais mascaradas (item M4 do épico) |
 | 5 | **Matriz real e base normativa fora do git** (ponto em aberto da ADR-0001) | O produto não reproduz a análise de produção a partir do repositório | Item M5 do épico; formato de versionamento ainda **não** decidido |
 | 6 | **`ingest_graph` ainda guarda `raw_text` no estado** (bead `leia-lab-8wy`) | Mesma classe de exposição que o grafo de análise tinha | Item M6 do épico |
@@ -170,7 +170,7 @@ flowchart LR
 
 - **Formato de versionamento da matriz real e da base normativa** (item M5). O ponto em aberto da ADR-0001 continua aberto.
 - **Autenticação de usuário final.** O admin é ferramenta interna; a tela de uso é produto futuro.
-- **Hospedagem do admin** (CT 116 ou outro host) e topologia de deploy.
+- **Hospedagem do admin** (container de produção ou outro host) e topologia de deploy.
 - **Quem opera o quê**: papéis e grupos concretos no Django.
 - **Nada sobre o pydantic-ai**: o acornworm continua sendo uma implementação paralela, não integrada, sem decisão de descarte.
 

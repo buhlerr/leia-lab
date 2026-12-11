@@ -1,7 +1,7 @@
 # Admin da Leia (Django + gunicorn). Build da raiz do repo:
 #   docker build -f deploy/Dockerfile -t leia-admin .
 #
-# Tamanho (bead leia-lab-8tr.14): a imagem chegou a 3,3 GB e encheu o disco do CT 116 (14 GB,
+# Tamanho (bead leia-lab-8tr.14): a imagem chegou a 3,3 GB e encheu o disco do container de produção (14 GB,
 # o mesmo do Postgres). Duas regras para nao voltar:
 #   * nada de "chown -R" depois do uv sync: copiaria a .venv inteira numa camada nova;
 #     o usuario e criado antes e so o que o entrypoint escreve (src/, para o collectstatic) e dele;

@@ -167,7 +167,7 @@ Antes de rodar, combine com o responsável pelo projeto. Este modo gasta crédit
 O `op run` busca as chaves no 1Password e as passa só para o comando. Nenhum valor é gravado em disco. No VPS, carregue antes a conta de serviço:
 
 ```bash
-export OP_SERVICE_ACCOUNT_TOKEN="$(cat ~/.config/op/leia-lab.token)"
+export OP_SERVICE_ACCOUNT_TOKEN="$(cat <arquivo-do-token>)"
 ```
 
 Depois, rode a análise contra um banco de verificação, nunca contra a produção:
@@ -190,7 +190,7 @@ op run --env-file=.env.op -- env DATABASE_URL=... CHAT_MODEL=openai/gpt-4o-mini 
 
 O gold precisa da matriz real, que o `launch --real` aplica. Hoje o `gold-compare` mede só os riscos e a gravidade, que vêm do Jev e da matriz. Ele ainda não compara o texto do redator. A bead `leia-lab-pvw.2` cobre essa comparação.
 
-Até 2026-11-24, nenhuma rodada paga com o `deepseek/deepseek-v4.1-flash` foi feita. O único número de qualidade que existe é o F1 de 0,75 do `gpt-4o-mini` no gold. Em produção (CT 116), as chaves ainda não entraram, e tudo roda offline (`docs/OPERACAO.md`).
+Até 2026-11-24, nenhuma rodada paga com o `deepseek/deepseek-v4.1-flash` foi feita. O único número de qualidade que existe é o F1 de 0,75 do `gpt-4o-mini` no gold. Em produção, as chaves ainda não entraram, e tudo roda offline (`docs/OPERACAO.md`).
 
 ## Cuidados
 

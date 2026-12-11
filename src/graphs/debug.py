@@ -51,8 +51,10 @@ class LazyAsyncpgPoolProxy:
         dsn = self.dsn or os.environ.get("DATABASE_URL") or os.environ.get("TEST_DATABASE_URL")
         if not dsn or "localhost:5433" in dsn:
             pw = os.environ.get("LEIA_HOMELAB_PG_PASSWORD")
-            if pw:
-                dsn = f"postgresql://leia:{pw}@192.168.0.120:5432/leia_lab"
+            host = os.environ.get("LEIA_HOMELAB_PG_HOST")
+            port = os.environ.get("LEIA_HOMELAB_PG_PORT", "5432")
+            if pw and host:
+                dsn = f"postgresql://leia:{pw}@{host}:{port}/leia_lab"
             else:
                 dsn = settings.DATABASE_URL
         _cached_pool = await asyncpg.create_pool(dsn, min_size=1, max_size=2)

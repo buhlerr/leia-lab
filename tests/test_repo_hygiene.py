@@ -108,6 +108,10 @@ NOT_REPO_DOCS = (
 # Git-ignored citado de proposito: existe so na maquina que o usa, por design.
 CITED_IGNORED_ROOTS = (".local", ".planning", "leia-kb-legislacao", "leia-minutas-teste-mascaradas", ".venv")
 
+# Git-ignored citado de proposito dentro de uma pasta versionada: registro de um arquivo, nao a
+# pasta inteira. Os valores reais de operacao ficam nele, fora do git, e o doc publico aponta para ca.
+CITED_IGNORED_PATHS = ("docs/OPERACAO.local.md",)
+
 # Export passivo do bd, citado no bloco que ele mesmo escreve no AGENTS.md.
 BD_EXPORTS = (".beads/issues.jsonl",)
 
@@ -190,7 +194,7 @@ def broken_cited_paths(cwd: Path = REPO) -> list[tuple[str, str]]:
             if norm.startswith("../"):
                 continue
             first = norm.split("/", 1)[0]
-            if first in CITED_IGNORED_ROOTS or token in BD_EXPORTS:
+            if first in CITED_IGNORED_ROOTS or norm in CITED_IGNORED_PATHS or token in BD_EXPORTS:
                 continue
             rel = posixpath.normpath(f"{doc_dir}/{norm}") if doc_dir else norm
             if resolves(files, norm) or (doc_dir and resolves(files, rel)):
@@ -210,7 +214,7 @@ def broken_cited_paths(cwd: Path = REPO) -> list[tuple[str, str]]:
             if resolved.startswith("../"):
                 continue
             first = resolved.split("/", 1)[0]
-            if first in CITED_IGNORED_ROOTS or resolved in BD_EXPORTS:
+            if first in CITED_IGNORED_ROOTS or resolved in CITED_IGNORED_PATHS or resolved in BD_EXPORTS:
                 continue
             if not resolves(files, resolved):
                 broken.append((rel_md, target))
@@ -338,14 +342,14 @@ def test_citation_with_accents_matches_tracked_name(tmp_path: Path):
 
 
 def test_absolute_link_is_read_against_the_repo_root(tmp_path: Path):
-    """Link absoluto de producao (`/root/leia/api.env`) fazia Path.exists
+    """Link absoluto de producao (`/srv/api/api.env`) fazia Path.exists
     levantar PermissionError: crash no lugar de falha. Absoluto so e afirmacao
     sobre esta arvore quando nasce numa raiz do repo (leitura de raiz do
     GitHub); fora disso e caminho de outra maquina e fica fora."""
     (tmp_path / "docs").mkdir()
     (tmp_path / "docs" / "OPERACAO.md").write_text("x\n", encoding="utf-8")
     (tmp_path / "README.md").write_text(
-        "Producao: [api](/root/leia/api.env). Interno: [op](/docs/OPERACAO.md).\n",
+        "Producao: [api](/srv/api/api.env). Interno: [op](/docs/OPERACAO.md).\n",
         encoding="utf-8",
     )
     _commit_all(tmp_path)

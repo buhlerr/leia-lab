@@ -1,5 +1,5 @@
 #!/bin/sh
-# Backup diario do Postgres da Leia (CT 116), rodado NO HOST PROXMOX (fora do CT).
+# Backup diario do Postgres da Leia (producao), rodado NO HOST PROXMOX (fora do container).
 # Guarda um dump custom (-Fc) do banco inteiro (Leia + Directus, que compartilham o banco)
 # e um manifesto com a contagem de linhas por tabela, usado pela prova de restore.
 set -eu

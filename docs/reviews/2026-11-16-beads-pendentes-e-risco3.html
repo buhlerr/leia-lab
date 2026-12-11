@@ -221,8 +221,8 @@
       <ul class="clean">
         <li><strong>Premissa Q2 da ADR-0001.</strong> Mascarar dados pessoais com <code>mask_personal_data</code> em <code>src/ingest/masking.py</code> antes de toda chamada externa foi aceito como suficiente, inclusive com Jev/TypeSafe processando nos EUA (<code>https://api.typesafe.ai/v1/systemone</code>) e OpenRouter (<code>https://openrouter.ai/api/v1</code>).</li>
         <li><strong>Estado atual do rastreio.</strong> O grafo em <code>master</code> não guarda <code>raw_text</code> no estado, <code>LANGSMITH_TRACING</code> fica desligado no ambiente, o rastreio roda só com <code>--trace</code> no CLI e os testes em <code>tests/test_tracing.py</code> provam que nome, CPF, RG e chaves de API não saem no payload enviado.</li>
-        <li><strong>Auditoria independente do SaaS.</strong> O registro auditável fica no Postgres local do CT 116 nas tabelas <code>analyses</code> e <code>analysis_trail</code>. A retenção curta de 14 dias na LangSmith não afeta a auditoria nem exige manutenção do traço no fornecedor.</li>
-        <li><strong>Efeito real de trocar só o rastreio.</strong> Migrar da LangSmith para MLflow self-host (<code>leia-lab-4fv</code>) tira a telemetria dos EUA, mas <strong>não</strong> zera a transferência internacional do sistema enquanto Jev/TypeSafe e OpenRouter permanecerem nos EUA. Reduz de três para dois serviços externos nos EUA e adiciona um servidor novo no CT 116 com validação pendente de <code>mlflow.langchain.autolog()</code> no grafo completo.</li>
+        <li><strong>Auditoria independente do SaaS.</strong> O registro auditável fica no Postgres local da produção nas tabelas <code>analyses</code> e <code>analysis_trail</code>. A retenção curta de 14 dias na LangSmith não afeta a auditoria nem exige manutenção do traço no fornecedor.</li>
+        <li><strong>Efeito real de trocar só o rastreio.</strong> Migrar da LangSmith para MLflow self-host (<code>leia-lab-4fv</code>) tira a telemetria dos EUA, mas <strong>não</strong> zera a transferência internacional do sistema enquanto Jev/TypeSafe e OpenRouter permanecerem nos EUA. Reduz de três para dois serviços externos nos EUA e adiciona um servidor novo na produção com validação pendente de <code>mlflow.langchain.autolog()</code> no grafo completo.</li>
       </ul>
     </div>
 
@@ -243,10 +243,10 @@
         <span class="id">Opção 2</span>
         <h3>Confinar a telemetria à LAN agora</h3>
         <p>
-          Proibir envio de traços para a LangSmith em minutas reais desde já, usar Phoenix no CT 116 para depuração pontual e reabrir <code>leia-lab-4fv</code> para implantar MLflow self-host no homelab.
+          Proibir envio de traços para a LangSmith em minutas reais desde já, usar Phoenix na produção para depuração pontual e reabrir <code>leia-lab-4fv</code> para implantar MLflow self-host no homelab.
         </p>
         <p>
-          <strong>Tradeoff.</strong> Exige manter o servidor MLflow com Postgres no CT 116 e concluir o teste de privacidade de <code>autolog</code> no grafo completo, mantendo ainda Jev e OpenRouter nos EUA.
+          <strong>Tradeoff.</strong> Exige manter o servidor MLflow com Postgres na produção e concluir o teste de privacidade de <code>autolog</code> no grafo completo, mantendo ainda Jev e OpenRouter nos EUA.
         </p>
         <span class="tag blue">zero telemetria fora</span>
       </div>
@@ -272,7 +272,7 @@
   <section>
     <h2>5. Provas reais executadas</h2>
     <p class="sub">
-      Saída real obtida com <code>C:\Users\Vitor\AppData\Local\Programs\beads\bd.exe</code> versão 1.3.4 e export de billing da LangSmith.
+      Saída real obtida com <code>bd.exe</code> (instalado pelo usuário) versão 1.3.4 e export de billing da LangSmith.
     </p>
     <div class="grid two">
       <div class="card">

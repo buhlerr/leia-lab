@@ -1,6 +1,6 @@
 # Sincronização das tarefas com o Linear
 
-<!-- Gerado por ~/.t3-factory/skills/beads-linear-setup/setup.py. Para mudar, mude o modelo em
+<!-- Gerado pelo setup beads-linear-setup do t3-factory. Para mudar, mude o modelo em
      skills/beads-linear/templates/ do t3-factory e rode o setup de novo. -->
 
 Beads e Linear (time `VIT`, projeto `leia-lab`) sincronizam nos dois sentidos: o que muda no Linear
@@ -44,4 +44,4 @@ Para forçar uma rodada completa, apague esse arquivo.
 - Tipos (`task`, `feature`) não viram rótulo. Comentários, anexos e dependências não sincronizam.
 - Issue criada direto no Linear entra no Beads na próxima sincronização se estiver no projeto `leia-lab`.
 - A chave vem do 1Password (`LINEAR_API_KEY` no `.env.op`). Na VPS, antes do `op run`:
-  `export OP_SERVICE_ACCOUNT_TOKEN="$(cat ~/.config/op/<repo>.token)"`.
+  `export OP_SERVICE_ACCOUNT_TOKEN="$(cat <arquivo-do-token>)"`.
