@@ -69,7 +69,9 @@ na política **e** crie o usuário no Django nos grupos `editor` ou `leitor`.
 
 Estado do túnel: `systemctl status cloudflared` e `journalctl -u cloudflared` no container do conector
 (entrada pelo host Proxmox, como no resto do documento). Se o conector mudar de máquina, atualize o
-script `leia-admin-firewall.sh` na produção e rode `systemctl restart leia-admin-firewall`.
+`LEIA_FIREWALL_ALLOW` em `/etc/default/leia-admin-firewall` na produção (IPs dos conectores separados
+por espaço; valores no arquivo local) e rode `systemctl restart leia-admin-firewall`. Sem essa variável o
+script para sem tocar no iptables.
 
 O Newt e o Pangolin continuam instalados para os outros serviços; a chave da API do Pangolin
 (1Password, item `Pangolin API Key - leialab` do cofre `DEV`) só vale para eles.
